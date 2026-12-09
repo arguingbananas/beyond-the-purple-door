@@ -52,7 +52,7 @@ def file_entries(image: bytearray) -> dict[str, tuple[int, int, int, int]]:
                 .decode("ascii", errors="replace")
                 .rstrip(" ")
             )
-            if not name:
+            if not name or entry[0] == 0xFF:  # 0xFF: deleted entry, its T/S list is gone
                 continue
             entries[name] = (
                 entry[0],

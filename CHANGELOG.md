@@ -5,6 +5,11 @@ Releases are git tags only; nothing built is published.
 
 ## Unreleased
 
+### Fixed
+- Patcher: ignore deleted catalog entries, report a missing `@FHR`/`^THINGS` as an error instead of
+  a traceback, and create the output file exclusively (patcher and `ips_apply.py`).
+- Bridge: `/api/cmd` no longer crashes when a page has connected but not yet opened its event stream.
+
 ## 1.0.0 - 2026-11-24
 
 The project's goal is met: the purple door in room `$3C` is passable. Maintenance mode from here.

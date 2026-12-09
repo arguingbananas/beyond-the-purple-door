@@ -58,8 +58,15 @@ def main(argv: list[str]) -> int:
     except (OSError, ValueError) as e:
         print(f"ips_apply: {e}", file=sys.stderr)
         return 1
-    with open(out, "wb") as f:
-        f.write(img)
+    try:
+        with open(out, "xb") as f:
+            f.write(img)
+    except FileExistsError:
+        print(f"ips_apply: refusing to overwrite existing {out}", file=sys.stderr)
+        return 1
+    except OSError as e:
+        print(f"ips_apply: {e}", file=sys.stderr)
+        return 1
     return 0
 
 
