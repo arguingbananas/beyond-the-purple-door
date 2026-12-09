@@ -75,7 +75,7 @@ function sendCommand(action, payload = {}, timeoutMs = 120000) {
   if (!Number.isFinite(timeoutMs) || timeoutMs < 1 || timeoutMs > MAX_WAIT) {
     return Promise.resolve({ ok: false, error: `timeoutMs must be between 1 and ${MAX_WAIT}` });
   }
-  const c = [...clients.values()][0];
+  const c = [...clients.values()].find((x) => x.res);
   if (!c) return Promise.resolve({ ok: false, error: 'no emulator page connected' });
   const commandId = 'c' + nextId++;
   return new Promise((resolve) => {

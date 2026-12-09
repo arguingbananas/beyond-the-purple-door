@@ -63,6 +63,10 @@ def patch_image(source: Path, destination: Path) -> None:
     entries = file_entries(image)
 
     fhr_name = "@FHR"
+    things = "^THINGS"
+    for required in (fhr_name, things):
+        if required not in entries:
+            raise PatchError(f"{required} not found in the disk catalog")
     fhr_load = 0x810
     fhr_sectors = file_data_sectors(image, entries[fhr_name], fhr_name)
     first_offset = sector_offset(*fhr_sectors[0])
@@ -80,14 +84,17 @@ def patch_image(source: Path, destination: Path) -> None:
     image[stub_offset : stub_offset + len(STUB)] = STUB
     image[first_offset + 2 : first_offset + 4] = (length + len(STUB)).to_bytes(2, "little")
 
-    things = "^THINGS"
     things_load = 0x4800
     site = binary_byte_offset(image, entries[things], things, SITE_ADDRESS - things_load)
     if bytes(image[site : site + 3]) != SITE_OLD:
         raise PatchError("Unexpected bytes at the ^THINGS patch site")
     image[site : site + 3] = SITE_NEW
 
-    destination.write_bytes(image)
+    try:
+        with destination.open("xb") as out:  # exclusive: no race with the exists() check above
+            out.write(image)
+    except FileExistsError:
+        raise PatchError(f"Refusing to overwrite existing output: {destination}") from None
 
 
 def main() -> int:
